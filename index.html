@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#00a651">
+    <title>Ghent Trash Reporter</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1>🗑️ Ghent Trash Reporter</h1>
+                <button id="stats-btn" class="icon-btn" aria-label="View statistics">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 20V10M12 20V4M6 20v-6"/>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Report Screen -->
+        <main id="report-screen" class="screen active">
+            <div class="quick-report">
+                <p class="tagline">Spot trash? Report it in seconds!</p>
+
+                <!-- Photo Capture -->
+                <div id="photo-section" class="photo-section">
+                    <input type="file" id="photo-input" accept="image/*" capture="environment" hidden>
+                    <button id="capture-btn" class="capture-btn">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                            <circle cx="12" cy="13" r="4"/>
+                        </svg>
+                        <span>Take Photo</span>
+                    </button>
+                </div>
+
+                <!-- Photo Preview & AI Analysis -->
+                <div id="preview-section" class="preview-section hidden">
+                    <div class="preview-container">
+                        <img id="photo-preview" alt="Captured trash photo">
+                        <button id="retake-btn" class="retake-btn">↻ Retake</button>
+                    </div>
+                    <div id="ai-analysis" class="ai-analysis">
+                        <div class="analyzing">
+                            <div class="spinner"></div>
+                            <span>AI is analyzing...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Result -->
+                <div id="ai-result" class="ai-result hidden">
+                    <div class="detected-label">Detected:</div>
+                    <div id="trash-type" class="trash-type"></div>
+                    <div class="confidence">
+                        <span id="confidence-value"></span> confidence
+                    </div>
+                    <div class="type-buttons" id="type-buttons">
+                        <!-- Quick correction buttons -->
+                    </div>
+                </div>
+
+                <!-- Location -->
+                <div id="location-section" class="location-section hidden">
+                    <div class="section-header">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                            <circle cx="12" cy="10" r="3"/>
+                        </svg>
+                        <span>Location</span>
+                    </div>
+                    <div id="location-status" class="location-status">
+                        <div class="spinner small"></div>
+                        <span>Getting your location...</span>
+                    </div>
+                    <div id="location-display" class="location-display hidden">
+                        <div id="address" class="address"></div>
+                        <div id="district" class="district"></div>
+                    </div>
+                    <button id="adjust-location-btn" class="text-btn hidden">Adjust location</button>
+
+                    <!-- Manual location input -->
+                    <div id="manual-location" class="manual-location hidden">
+                        <input type="text" id="street-input" placeholder="Street name and number" autocomplete="street-address">
+                        <select id="district-select">
+                            <option value="">Select district...</option>
+                            <option value="centrum">Centrum</option>
+                            <option value="gentbrugge">Gentbrugge</option>
+                            <option value="ledeberg">Ledeberg</option>
+                            <option value="sint-amandsberg">Sint-Amandsberg</option>
+                            <option value="oostakker">Oostakker</option>
+                            <option value="desteldonk">Desteldonk</option>
+                            <option value="mendonk">Mendonk</option>
+                            <option value="sint-kruis-winkel">Sint-Kruis-Winkel</option>
+                            <option value="drongen">Drongen</option>
+                            <option value="wondelgem">Wondelgem</option>
+                            <option value="mariakerke">Mariakerke</option>
+                            <option value="afsnee">Afsnee</option>
+                            <option value="zwijnaarde">Zwijnaarde</option>
+                            <option value="sint-denijs-westrem">Sint-Denijs-Westrem</option>
+                            <option value="nieuwpoort">Nieuwpoort (Gent)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Optional Note -->
+                <div id="note-section" class="note-section hidden">
+                    <details>
+                        <summary>Add a note (optional)</summary>
+                        <textarea id="note-input" placeholder="Any additional details..." rows="2"></textarea>
+                    </details>
+                </div>
+
+                <!-- Submit Button -->
+                <button id="submit-btn" class="submit-btn hidden" disabled>
+                    <span class="btn-text">Report Trash</span>
+                    <span class="btn-loading hidden">
+                        <div class="spinner small white"></div>
+                        Sending...
+                    </span>
+                </button>
+            </div>
+        </main>
+
+        <!-- Stats Screen -->
+        <div id="stats-screen" class="screen">
+            <div class="stats-header">
+                <button id="back-btn" class="icon-btn">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M19 12H5M12 19l-7-7 7-7"/>
+                    </svg>
+                </button>
+                <h2>Your Impact</h2>
+            </div>
+
+            <div class="stats-content">
+                <!-- Personal Stats -->
+                <div class="stats-card personal">
+                    <h3>Your Reports</h3>
+                    <div class="big-number" id="personal-total">0</div>
+                    <div class="stats-row">
+                        <div class="stat">
+                            <span class="stat-value" id="personal-week">0</span>
+                            <span class="stat-label">This week</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-value" id="personal-month">0</span>
+                            <span class="stat-label">This month</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- District Stats -->
+                <div class="stats-card district-stats">
+                    <h3>Your District: <span id="user-district">-</span></h3>
+                    <div class="district-chart" id="district-chart">
+                        <!-- Chart bars will be inserted here -->
+                    </div>
+                    <div class="stats-row">
+                        <div class="stat">
+                            <span class="stat-value" id="district-total">0</span>
+                            <span class="stat-label">Total reports</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-value" id="district-rank">#-</span>
+                            <span class="stat-label">Cleanest rank</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- City-wide Stats -->
+                <div class="stats-card city-stats">
+                    <h3>Ghent Overview</h3>
+                    <div class="trash-breakdown" id="trash-breakdown">
+                        <!-- Breakdown will be inserted here -->
+                    </div>
+                    <div class="total-city">
+                        <span id="city-total">0</span> reports this month
+                    </div>
+                </div>
+
+                <!-- Recent Reports -->
+                <div class="stats-card recent">
+                    <h3>Recent in Your Area</h3>
+                    <div class="recent-list" id="recent-list">
+                        <!-- Recent reports will be inserted here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Success Toast -->
+        <div id="success-toast" class="toast hidden">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                <polyline points="22 4 12 14.01 9 11.01"/>
+            </svg>
+            <span>Report submitted! Thank you! 🎉</span>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
